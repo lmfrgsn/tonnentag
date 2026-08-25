@@ -1,0 +1,302 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import test from "node:test";
+import { parseRheinLahnIcs } from "../lib/adapters/rhein-lahn.ts";
+import { BIN_COLORS, renderBinIconSvg } from "../lib/bin-icon.ts";
+import { getScheduleByPath, getScheduleByPostalCode } from "../lib/data.ts";
+import {
+  differenceInCalendarDays,
+  todayInTimeZone,
+} from "../lib/date.ts";
+import type {
+  NormalizedSchedule,
+  SourceSchedule,
+  WasteScheduleSource,
+} from "../lib/domain.ts";
+import {
+  getAreaPath,
+  getAllPostcodes,
+  getMunicipalitiesByPostcode,
+  getMunicipality,
+  MUNICIPALITIES,
+} from "../lib/district.ts";
+import { filterSchedule, parseScheduleFilters } from "../lib/filters.ts";
+import { getLocationByPostalCode } from "../lib/locations.ts";
+import {
+  deterministicCollectionId,
+  normalizeCollectionType,
+  normalizeSourceSchedule,
+} from "../lib/normalize.ts";
+import { refreshSchedules } from "../lib/refresh.ts";
+import { getNextCollectionType } from "../lib/next-collection.ts";
+import { getNextCollectionGroup } from "../lib/schedule.ts";
+import {
+  canPublishSnapshot,
+  maximumRetainedAreas,
+} from "../lib/snapshot-publication.ts";
+import { MemoryScheduleStore } from "../lib/storage.ts";
+import { createWebManifest } from "../lib/web-manifest.ts";
+
+const location = getLocationByPostalCode("65629")!;
+const fetchedAt = "2026-08-25T08:00:00.000Z";
+const sourceUrl = "https://example.test/calendar.ics";
+
+function source(events: SourceSchedule["events"]): SourceSchedule {
+  return { events, fetchedAt, sourceUrl, warnings: [] };
+}
+
+function schedule(events: SourceSchedule["events"]): NormalizedSchedule {
+  return normalizeSourceSchedule(source(events), location);
+}
+
+test("parses a sanitized fixture from the real malformed upstream format", async () => {
+  const fixture = await readFile(
+    resolve("tests/fixtures/rhein-lahn-niederneisen.ics"),
+    "utf8",
+  );
+  const parsed = parseRheinLahnIcs(fixture, sourceUrl, fetchedAt);
+  assert.equal(parsed.events.length, 4);
+  assert.deepEqual(parsed.events[0], {
+    date: "2026-08-31",
+    sourceLabel: "Bioabfall",
+    locationName: "Niederneisen",
+    description: undefined,
+  });
+});
+
+test("rejects HTML and malformed upstream responses", () => {
+  assert.throws(() => parseRheinLahnIcs("<html>Fehler</html>", sourceUrl));
+  assert.throws(() => parseRheinLahnIcs("BEGIN:VCALENDAR", sourceUrl));
+});
+
+test("normalizes every supported label alias", () => {
+  assert.equal(normalizeCollectionType("Restabfall"), "residual");
+  assert.equal(normalizeCollectionType("Bioabfall"), "organic");
+  assert.equal(normalizeCollectionType("Papier"), "paper");
+  assert.equal(normalizeCollectionType("Altpapier"), "paper");
+  assert.equal(normalizeCollectionType("Leichtstoffverpackungen"), "yellow");
+  assert.equal(normalizeCollectionType(" LVP "), "yellow");
+});
+
+test("keeps local German calendar dates stable across UTC boundaries", () => {
+  assert.equal(
+    todayInTimeZone("Europe/Berlin", new Date("2026-03-28T23:30:00Z")),
+    "2026-03-29",
+  );
+  assert.equal(differenceInCalendarDays("2026-03-30", "2026-03-29"), 1);
+});
+
+test("deduplicates identical entries, preserves two types on one day, and sorts", () => {
+  const normalized = schedule([
+    { date: "2026-09-03", sourceLabel: "Gelbe Tonne" },
+    { date: "2026-09-01", sourceLabel: "Papier" },
+    { date: "2026-09-01", sourceLabel: "Bioabfall" },
+    { date: "2026-09-01", sourceLabel: "Papier" },
+  ]);
+  assert.equal(normalized.collections.length, 3);
+  assert.deepEqual(
+    normalized.collections.map(({ date, type }) => [date, type]),
+    [
+      ["2026-09-01", "organic"],
+      ["2026-09-01", "paper"],
+      ["2026-09-03", "yellow"],
+    ],
+  );
+});
+
+test("preserves unknown labels and creates deterministic IDs", () => {
+  const first = schedule([{ date: "2026-11-11", sourceLabel: " Problemabfall " }]);
+  const second = schedule([{ date: "2026-11-11", sourceLabel: "Problemabfall" }]);
+  assert.equal(first.collections[0].type, "unknown");
+  assert.equal(first.collections[0].sourceLabel, "Problemabfall");
+  assert.equal(first.collections[0].id, second.collections[0].id);
+  assert.equal(
+    first.collections[0].id,
+    deterministicCollectionId(location, "2026-11-11", "unknown"),
+  );
+});
+
+test("validates and applies JSON filters", () => {
+  const normalized = schedule([
+    { date: "2026-08-31", sourceLabel: "Bioabfall" },
+    { date: "2026-09-01", sourceLabel: "Altpapier" },
+    { date: "2026-09-03", sourceLabel: "Gelbe Tonne" },
+  ]);
+  const filters = parseScheduleFilters(
+    new URLSearchParams("from=2026-09-01&to=2026-09-03&type=paper"),
+  );
+  assert.deepEqual(
+    filterSchedule(normalized, filters).collections.map(({ type }) => type),
+    ["paper"],
+  );
+  assert.throws(() => parseScheduleFilters(new URLSearchParams("from=01.09.2026")));
+  assert.throws(() => parseScheduleFilters(new URLSearchParams("type=glass")));
+  assert.throws(() => parseScheduleFilters(new URLSearchParams("future=true")));
+});
+
+test("returns every collection on the next collection day", () => {
+  const normalized = schedule([
+    { date: "2026-08-31", sourceLabel: "Restabfall" },
+    { date: "2026-09-01", sourceLabel: "Altpapier" },
+    { date: "2026-09-01", sourceLabel: "Bioabfall" },
+    { date: "2026-09-03", sourceLabel: "Gelbe Tonne" },
+  ]);
+  const next = getNextCollectionGroup(normalized.collections, "2026-09-01");
+  assert.equal(next?.date, "2026-09-01");
+  assert.deepEqual(
+    next?.collections.map(({ type }) => type),
+    ["organic", "paper"],
+  );
+  assert.equal(
+    getNextCollectionGroup(normalized.collections, "2027-01-01"),
+    null,
+  );
+});
+
+test("retains the last known good schedule when an empty refresh is rejected", async () => {
+  const previous = schedule([
+    { date: "2026-08-31", sourceLabel: "Bioabfall" },
+    { date: "2026-09-01", sourceLabel: "Altpapier" },
+  ]);
+  const store = new MemoryScheduleStore([previous]);
+  const emptySource: WasteScheduleSource = {
+    async fetch() {
+      return source([]);
+    },
+    normalize(sourceSchedule, sourceLocation) {
+      return normalizeSourceSchedule(sourceSchedule, sourceLocation);
+    },
+  };
+  const result = await refreshSchedules({
+    locations: [location],
+    source: emptySource,
+    store,
+    now: new Date(fetchedAt),
+  });
+  assert.equal(result.failures.length, 1);
+  assert.deepEqual(await store.get(location.id), previous);
+});
+
+test("reports a source failure without replacing cached data", async () => {
+  const previous = schedule([{ date: "2026-09-01", sourceLabel: "Altpapier" }]);
+  const store = new MemoryScheduleStore([previous]);
+  const failingSource: WasteScheduleSource = {
+    async fetch() {
+      throw new Error("Quelle nicht erreichbar");
+    },
+    normalize() {
+      throw new Error("unreachable");
+    },
+  };
+  const result = await refreshSchedules({
+    locations: [location],
+    source: failingSource,
+    store,
+    now: new Date(fetchedAt),
+  });
+  assert.equal(result.failures[0].error, "Quelle nicht erreichbar");
+  assert.deepEqual(await store.get(location.id), previous);
+});
+
+test("publishes only complete district refreshes within the fallback budget", () => {
+  assert.equal(maximumRetainedAreas(681), 13);
+  assert.equal(
+    canPublishSnapshot({
+      expectedAreas: 681,
+      coveredAreas: 681,
+      refreshedAreas: 668,
+      retainedAreas: 13,
+    }),
+    true,
+  );
+  assert.equal(
+    canPublishSnapshot({
+      expectedAreas: 681,
+      coveredAreas: 680,
+      refreshedAreas: 680,
+      retainedAreas: 0,
+    }),
+    false,
+  );
+  assert.equal(
+    canPublishSnapshot({
+      expectedAreas: 681,
+      coveredAreas: 681,
+      refreshedAreas: 667,
+      retainedAreas: 14,
+    }),
+    false,
+  );
+});
+
+test("routes supported and unsupported postcodes through the registry", () => {
+  assert.equal(getLocationByPostalCode("65629")?.name, "Niederneisen");
+  assert.equal(getLocationByPostalCode("10115"), undefined);
+});
+
+test("registers the complete Rhein-Lahn-Kreis coverage map", () => {
+  assert.equal(MUNICIPALITIES.length, 137);
+  assert.equal(getAllPostcodes().length, 24);
+  assert.equal(
+    MUNICIPALITIES.reduce((sum, municipality) => sum + municipality.streets.length, 0),
+    548,
+  );
+  assert.ok(getMunicipalitiesByPostcode("56357").length > 1);
+});
+
+test("resolves village and street-specific schedules from the district snapshot", async () => {
+  const niederneisen = await getScheduleByPostalCode("65629");
+  assert.equal(niederneisen?.location.name, "Niederneisen");
+  assert.ok((niederneisen?.collections.length ?? 0) > 0);
+
+  const lahnstein = getMunicipality("56112", "lahnstein")!;
+  const street = lahnstein.streets.find(
+    (candidate) => candidate.slug === "adolf-kolping-ufer",
+  )!;
+  const streetSchedule = await getScheduleByPath(
+    "56112",
+    "lahnstein",
+    street.slug,
+  );
+  assert.equal(streetSchedule?.location.street?.name, "Adolf-Kolping-Ufer");
+  assert.ok((streetSchedule?.collections.length ?? 0) > 0);
+  assert.equal(
+    getAreaPath(lahnstein, street),
+    "/56112/lahnstein/adolf-kolping-ufer",
+  );
+});
+
+test("renders the default and collection-aware bin favicons", () => {
+  assert.match(renderBinIconSvg(), /fill="#20211e"/);
+  assert.match(renderBinIconSvg("organic"), new RegExp(BIN_COLORS.organic));
+  assert.match(renderBinIconSvg("paper"), new RegExp(BIN_COLORS.paper));
+  assert.match(renderBinIconSvg("yellow"), new RegExp(BIN_COLORS.yellow));
+});
+
+test("builds install manifests for the site and a saved location", () => {
+  const general = createWebManifest();
+  assert.equal(general.start_url, "/");
+  assert.equal(general.icons?.[0].src, "/app-icons/default/192");
+
+  const local = createWebManifest({
+    name: "Tonnentag – Niederneisen",
+    shortName: "Niederneisen",
+    startUrl: "/65629",
+    type: "organic",
+  });
+  assert.equal(local.start_url, "/65629");
+  assert.equal(local.icons?.[0].src, "/app-icons/organic/192");
+  assert.equal(local.icons?.[3].purpose, "maskable");
+});
+
+test("chooses the next bin color for install metadata", () => {
+  const normalized = schedule([
+    { date: "2026-08-31", sourceLabel: "Bioabfall" },
+    { date: "2026-09-01", sourceLabel: "Altpapier" },
+  ]);
+  assert.equal(
+    getNextCollectionType(normalized, new Date("2026-08-25T08:00:00.000Z")),
+    "organic",
+  );
+});

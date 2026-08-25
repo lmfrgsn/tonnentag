@@ -1,0 +1,584 @@
+{
+  "schemaVersion": 1,
+  "location": {
+    "id": "de-rp-rhein-lahn-niederneisen",
+    "name": "Niederneisen",
+    "postalCode": "65629",
+    "state": "Rheinland-Pfalz",
+    "district": "Rhein-Lahn-Kreis",
+    "countryCode": "DE",
+    "timezone": "Europe/Berlin",
+    "source": {
+      "provider": "Rhein-Lahn-Kreis Abfallwirtschaft",
+      "locationId": "129",
+      "url": "https://www.rhein-lahn-kreis-abfallwirtschaft.de/html/Privathaushalte/Abfuhrtermine/index/cs_6615.html?gemeinde=129"
+    }
+  },
+  "collections": [
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-01-05-organic",
+      "date": "2026-01-05",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-01-12-residual",
+      "date": "2026-01-12",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-01-19-organic",
+      "date": "2026-01-19",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-01-20-paper",
+      "date": "2026-01-20",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-01-22-yellow",
+      "date": "2026-01-22",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-01-26-residual",
+      "date": "2026-01-26",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-02-02-organic",
+      "date": "2026-02-02",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-02-09-residual",
+      "date": "2026-02-09",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-02-16-organic",
+      "date": "2026-02-16",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-02-17-paper",
+      "date": "2026-02-17",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-02-19-yellow",
+      "date": "2026-02-19",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-02-23-residual",
+      "date": "2026-02-23",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-03-02-organic",
+      "date": "2026-03-02",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-03-09-residual",
+      "date": "2026-03-09",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-03-16-organic",
+      "date": "2026-03-16",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-03-17-paper",
+      "date": "2026-03-17",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-03-19-yellow",
+      "date": "2026-03-19",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-03-23-residual",
+      "date": "2026-03-23",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-03-28-organic",
+      "date": "2026-03-28",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-04-07-residual",
+      "date": "2026-04-07",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-04-13-organic",
+      "date": "2026-04-13",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-04-14-paper",
+      "date": "2026-04-14",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-04-16-yellow",
+      "date": "2026-04-16",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-04-20-residual",
+      "date": "2026-04-20",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-04-27-organic",
+      "date": "2026-04-27",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-05-04-residual",
+      "date": "2026-05-04",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-05-11-organic",
+      "date": "2026-05-11",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-05-12-paper",
+      "date": "2026-05-12",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-05-15-yellow",
+      "date": "2026-05-15",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-05-18-residual",
+      "date": "2026-05-18",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-05-20-unknown",
+      "date": "2026-05-20",
+      "type": "unknown",
+      "label": "Problemabfall",
+      "sourceLabel": "Problemabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-05-26-organic",
+      "date": "2026-05-26",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-06-01-residual",
+      "date": "2026-06-01",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-06-08-organic",
+      "date": "2026-06-08",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-06-09-paper",
+      "date": "2026-06-09",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-06-11-yellow",
+      "date": "2026-06-11",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-06-15-residual",
+      "date": "2026-06-15",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-06-22-organic",
+      "date": "2026-06-22",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-06-29-residual",
+      "date": "2026-06-29",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-07-06-organic",
+      "date": "2026-07-06",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-07-07-paper",
+      "date": "2026-07-07",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-07-09-yellow",
+      "date": "2026-07-09",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-07-13-residual",
+      "date": "2026-07-13",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-07-20-organic",
+      "date": "2026-07-20",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-07-27-residual",
+      "date": "2026-07-27",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-08-03-organic",
+      "date": "2026-08-03",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-08-04-paper",
+      "date": "2026-08-04",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-08-06-yellow",
+      "date": "2026-08-06",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-08-10-residual",
+      "date": "2026-08-10",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-08-17-organic",
+      "date": "2026-08-17",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-08-24-residual",
+      "date": "2026-08-24",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-08-31-organic",
+      "date": "2026-08-31",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-09-01-paper",
+      "date": "2026-09-01",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-09-03-yellow",
+      "date": "2026-09-03",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-09-07-residual",
+      "date": "2026-09-07",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-09-14-organic",
+      "date": "2026-09-14",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-09-21-residual",
+      "date": "2026-09-21",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-09-28-organic",
+      "date": "2026-09-28",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-09-29-paper",
+      "date": "2026-09-29",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-10-01-yellow",
+      "date": "2026-10-01",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-10-05-residual",
+      "date": "2026-10-05",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-10-12-organic",
+      "date": "2026-10-12",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-10-19-residual",
+      "date": "2026-10-19",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-10-26-organic",
+      "date": "2026-10-26",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-10-27-paper",
+      "date": "2026-10-27",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-10-29-yellow",
+      "date": "2026-10-29",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-02-residual",
+      "date": "2026-11-02",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-09-organic",
+      "date": "2026-11-09",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-11-unknown",
+      "date": "2026-11-11",
+      "type": "unknown",
+      "label": "Problemabfall",
+      "sourceLabel": "Problemabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-16-residual",
+      "date": "2026-11-16",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-23-organic",
+      "date": "2026-11-23",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-24-paper",
+      "date": "2026-11-24",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-26-yellow",
+      "date": "2026-11-26",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-11-30-residual",
+      "date": "2026-11-30",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-12-07-organic",
+      "date": "2026-12-07",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-12-14-residual",
+      "date": "2026-12-14",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-12-19-organic",
+      "date": "2026-12-19",
+      "type": "organic",
+      "label": "Bioabfall",
+      "sourceLabel": "Bioabfall"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-12-21-paper",
+      "date": "2026-12-21",
+      "type": "paper",
+      "label": "Altpapier",
+      "sourceLabel": "Altpapier"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-12-23-yellow",
+      "date": "2026-12-23",
+      "type": "yellow",
+      "label": "Gelbe Tonne",
+      "sourceLabel": "Gelbe Tonne"
+    },
+    {
+      "id": "de-rp-rhein-lahn-niederneisen-2026-12-28-residual",
+      "date": "2026-12-28",
+      "type": "residual",
+      "label": "Restabfall",
+      "sourceLabel": "Restabfall"
+    }
+  ],
+  "meta": {
+    "fetchedAt": "2026-08-25T08:44:07.140Z",
+    "sourceUrl": "https://www.rhein-lahn-kreis-abfallwirtschaft.de/abfuhr_export.php?cs=6615&file=ics&gemeinde=129&strasse=&jahr=2026",
+    "stale": false
+  }
+}
