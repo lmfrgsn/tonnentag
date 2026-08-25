@@ -82,12 +82,36 @@ export function createWebsiteJsonLd() {
   const url = absoluteUrl("/");
   return {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${url}#website`,
-    name: SITE_NAME,
-    url,
-    description: SITE_DESCRIPTION,
-    inLanguage: "de-DE",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${url}#website`,
+        name: SITE_NAME,
+        url,
+        description: SITE_DESCRIPTION,
+        inLanguage: "de-DE",
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${url}#application`,
+        name: SITE_NAME,
+        url,
+        description: SITE_DESCRIPTION,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        isAccessibleForFree: true,
+        inLanguage: "de-DE",
+        areaServed: {
+          "@type": "AdministrativeArea",
+          name: "Rhein-Lahn-Kreis",
+        },
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "EUR",
+        },
+      },
+    ],
   };
 }
 

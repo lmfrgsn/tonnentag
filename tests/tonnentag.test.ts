@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import test from "node:test";
 import { parseRheinLahnIcs } from "../lib/adapters/rhein-lahn.ts";
+import { createLlmsText } from "../lib/agent-docs.ts";
 import { BIN_COLORS, renderBinIconSvg } from "../lib/bin-icon.ts";
 import { getScheduleByPath, getScheduleByPostalCode } from "../lib/data.ts";
 import {
@@ -37,6 +38,7 @@ import {
 } from "../lib/snapshot-publication.ts";
 import { MemoryScheduleStore } from "../lib/storage.ts";
 import { createWebManifest } from "../lib/web-manifest.ts";
+import { createWebsiteJsonLd } from "../lib/seo.ts";
 
 const location = getLocationByPostalCode("65629")!;
 const fetchedAt = "2026-08-25T08:00:00.000Z";
@@ -288,6 +290,25 @@ test("builds install manifests for the site and a saved location", () => {
   assert.equal(local.start_url, "/65629");
   assert.equal(local.icons?.[0].src, "/app-icons/organic/192");
   assert.equal(local.icons?.[3].purpose, "maskable");
+});
+
+test("publishes agent guidance with use cases and navigable links", () => {
+  const text = createLlmsText("https://tonnentag.vercel.app/");
+  assert.match(text, /## Wann Tonnentag verwenden/);
+  assert.match(
+    text,
+    /\[Gebiets- und URL-Verzeichnis\]\(https:\/\/tonnentag\.vercel\.app\/rhein-lahn-kreis\.json\)/,
+  );
+  assert.match(text, /1\.100-Liter-Restabfallbehälter/);
+});
+
+test("describes Tonnentag as both a website and software application", () => {
+  const jsonLd = createWebsiteJsonLd();
+  assert.deepEqual(
+    jsonLd["@graph"].map((entry) => entry["@type"]),
+    ["WebSite", "SoftwareApplication"],
+  );
+  assert.equal(jsonLd["@graph"][1].isAccessibleForFree, true);
 });
 
 test("chooses the next bin color for install metadata", () => {
