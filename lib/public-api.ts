@@ -48,6 +48,7 @@ export function fullScheduleResponse(request: Request, schedule: NormalizedSched
 export function nextScheduleResponse(schedule: NormalizedSchedule) {
   const asOf = todayInTimeZone(schedule.location.timezone);
   const { location } = schedule;
+  const next = getNextCollectionGroup(schedule.collections, asOf);
   return Response.json(
     {
       schemaVersion: schedule.schemaVersion,
@@ -62,7 +63,31 @@ export function nextScheduleResponse(schedule: NormalizedSchedule) {
         timezone: location.timezone,
         ...(location.street ? { street: location.street } : {}),
       },
-      next: getNextCollectionGroup(schedule.collections, asOf),
+      next,
+      meta: schedule.meta,
+    },
+    { headers: publicJsonHeaders },
+  );
+}
+
+export function trmnlScheduleResponse(schedule: NormalizedSchedule) {
+  const asOf = todayInTimeZone(schedule.location.timezone);
+  const { location } = schedule;
+  return Response.json(
+    {
+      schemaVersion: schedule.schemaVersion,
+      asOf,
+      location: {
+        id: location.id,
+        name: location.name,
+        postalCode: location.postalCode,
+        state: location.state,
+        district: location.district,
+        countryCode: location.countryCode,
+        timezone: location.timezone,
+        ...(location.street ? { street: location.street } : {}),
+      },
+      upcoming: getNextCollectionGroup(schedule.collections, asOf),
       meta: schedule.meta,
     },
     { headers: publicJsonHeaders },
