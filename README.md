@@ -169,7 +169,7 @@ Normale Tests lesen die sanitizierte Fixture unter `tests/fixtures/` und benöti
 | `SITE_URL` | Produktion | Basis-URL für Canonicals, Sitemap und `llms.txt` |
 | `NEXT_PUBLIC_SITE_URL` | Alternative | Öffentliche Basis-URL, falls `SITE_URL` nicht gesetzt ist |
 
-Ohne Site-URL wird lokal `http://localhost:3000` und in Produktion `https://tonnentag.com` verwendet.
+Ohne Site-URL wird lokal `http://localhost:3000` und in Produktion `https://www.tonnentag.com` verwendet.
 
 ## Analytics
 

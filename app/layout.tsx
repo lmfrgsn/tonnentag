@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { getSiteUrl } from "@/lib/site.ts";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo.ts";
+import { SHARE_IMAGE_PATH, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo.ts";
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
@@ -20,11 +20,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "de_DE",
     type: "website",
+    images: [{ url: SHARE_IMAGE_PATH, width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Tonnentag – Abfuhrtermine im Rhein-Lahn-Kreis",
     description: SITE_DESCRIPTION,
+    images: [SHARE_IMAGE_PATH],
   },
 };
 

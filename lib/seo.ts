@@ -5,6 +5,7 @@ import { getSiteUrl } from "./site.ts";
 export const SITE_NAME = "Tonnentag";
 export const SITE_DESCRIPTION =
   "Inoffizieller Abfuhrkalender für den Rhein-Lahn-Kreis: Restabfall, Bioabfall, Altpapier und Gelbe Tonne einfach per Postleitzahl finden.";
+export const SHARE_IMAGE_PATH = "/opengraph-image";
 
 function absoluteUrl(path: string): string {
   return new URL(path, getSiteUrl()).toString();
@@ -24,6 +25,7 @@ export function createPageMetadata({
   jsonPath?: string;
 }): Metadata {
   const socialTitle = `${title} | ${SITE_NAME}`;
+  const socialImage = absoluteUrl(SHARE_IMAGE_PATH);
   return {
     title,
     description,
@@ -36,15 +38,17 @@ export function createPageMetadata({
     openGraph: {
       title: socialTitle,
       description,
-      url: canonicalPath,
+      url: absoluteUrl(canonicalPath),
       siteName: SITE_NAME,
       locale: "de_DE",
       type: "website",
+      images: [{ url: socialImage, width: 1200, height: 630, alt: SITE_NAME }],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: socialTitle,
       description,
+      images: [socialImage],
     },
     ...(manifestPath ? { manifest: manifestPath } : {}),
   };
