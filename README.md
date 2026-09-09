@@ -10,7 +10,7 @@ Aktuell unterstützt Tonnentag den vollständigen **Rhein-Lahn-Kreis**:
 - Straßenwahl für Bad Ems, Diez und Lahnstein sowie Ortsteilwahl für Diethardt
 - normale Haushaltsbehälter bis 240 Liter
 
-Eine deutschlandweite Abdeckung, Konten und Benachrichtigungen gehören noch nicht zu diesem MVP.
+Eine deutschlandweite Abdeckung, Konten und eigene Benachrichtigungen gehören noch nicht zu diesem MVP. Stattdessen erzeugt jede Terminseite einen ortsspezifischen Prompt, mit dem sich eine tägliche Prüfung in ChatGPT oder Claude einrichten lässt.
 
 ## Architektur
 
@@ -60,6 +60,8 @@ Nicht unterstützte Postleitzahlen erhalten einen hilfreichen 404-Zustand. Gemei
 ### Nächste Leerung
 
 `/65629/next.json` liefert den lokalen Stichtag in `asOf`, reduzierte Ortsdaten, die nächste Leerung und die Frischemetadaten. Wenn mehrere Tonnen am selben Tag geleert werden, stehen sie gemeinsam in `next.collections`. Gibt es keinen zukünftigen Termin, ist `next` gleich `null`.
+
+Die menschliche Terminseite verwendet genau diesen Endpunkt für einen kopierbaren Erinnerungs-Prompt. Er weist den gewählten KI-Assistenten an, die URL täglich neu abzurufen, `asOf` als lokalen Stichtag zu verwenden und nur dann an alle Tonnen zu erinnern, wenn `next.date` am folgenden Kalendertag liegt. Veraltete Daten aus `meta.stale` werden ausdrücklich als solche gemeldet.
 
 Beispiel (gekürzt):
 

@@ -48,5 +48,9 @@ Es gibt ein zentrales [llms.txt](${base}/llms.txt) für den gesamten Dienst. Sep
 Alle JSON-Antworten verwenden schemaVersion 1. nextJson enthält asOf, location, next und meta. next ist null, wenn kein zukünftiger Termin vorliegt; andernfalls enthält es date und alle collections dieses Tages. json enthält location, collections und meta und akzeptiert optional die Filter from=YYYY-MM-DD, to=YYYY-MM-DD und type=residual|organic|paper|yellow.
 
 Datumswerte sind lokale YYYY-MM-DD-Kalendertage. Prüfe vor der Verwendung meta.stale. Quelle und Zeitpunkt der letzten erfolgreichen Prüfung stehen in meta.sourceUrl und meta.fetchedAt.
+
+## Wiederkehrende Erinnerungen
+
+Für eine tägliche Erinnerung rufe den passenden nextJson-Endpunkt bei jedem Lauf neu ab. Verwende asOf als heutigen lokalen Kalendertag und erinnere nur, wenn next.date genau einen Kalendertag danach liegt. Nenne alle Einträge aus next.collections. Bei next gleich null ist keine Erinnerung nötig; bei meta.stale gleich true muss auf die veralteten Daten hingewiesen werden. Die menschliche Terminseite bietet dafür einen ortsspezifischen Prompt zum Kopieren an.
 `;
 }

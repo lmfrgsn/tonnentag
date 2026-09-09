@@ -30,6 +30,7 @@ import {
   normalizeSourceSchedule,
 } from "../lib/normalize.ts";
 import { refreshSchedules } from "../lib/refresh.ts";
+import { createReminderPrompt } from "../lib/reminder.ts";
 import { getNextCollectionType } from "../lib/next-collection.ts";
 import { getNextCollectionGroup } from "../lib/schedule.ts";
 import {
@@ -87,6 +88,16 @@ test("keeps local German calendar dates stable across UTC boundaries", () => {
     "2026-03-29",
   );
   assert.equal(differenceInCalendarDays("2026-03-30", "2026-03-29"), 1);
+});
+
+test("creates a portable reminder prompt for the location-specific next endpoint", () => {
+  const prompt = createReminderPrompt("https://www.tonnentag.com/65629/next.json");
+  assert.match(prompt, /täglich um 19:00 Uhr/);
+  assert.match(prompt, /https:\/\/www\.tonnentag\.com\/65629\/next\.json/);
+  assert.match(prompt, /next\.date/);
+  assert.match(prompt, /meta\.stale/);
+  assert.match(prompt, /next\.collections\[\]\.label/);
+  assert.match(prompt, /Für morgen rausstellen: \{Tonnen\}\./);
 });
 
 test("deduplicates identical entries, preserves two types on one day, and sorts", () => {
@@ -300,6 +311,8 @@ test("publishes agent guidance with use cases and navigable links", () => {
     /\[Gebiets- und URL-Verzeichnis\]\(https:\/\/tonnentag\.vercel\.app\/rhein-lahn-kreis\.json\)/,
   );
   assert.match(text, /1\.100-Liter-Restabfallbehälter/);
+  assert.match(text, /## Wiederkehrende Erinnerungen/);
+  assert.match(text, /next\.date/);
 });
 
 test("describes Tonnentag as both a website and software application", () => {

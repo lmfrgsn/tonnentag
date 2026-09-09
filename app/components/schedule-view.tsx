@@ -8,8 +8,11 @@ import {
 } from "@/lib/date.ts";
 import { groupCollectionsByDate } from "@/lib/schedule.ts";
 import { createScheduleJsonLd } from "@/lib/seo.ts";
+import { createReminderPrompt } from "@/lib/reminder.ts";
+import { getSiteUrl } from "@/lib/site.ts";
 import { CollectionIcon, CollectionIconWithNeighbour } from "./icons";
 import { JsonLd } from "./json-ld";
+import { ReminderSetup } from "./reminder-setup";
 
 function formatCheckedDate(value: string, timeZone: string) {
   return new Intl.DateTimeFormat("de-DE", {
@@ -32,6 +35,7 @@ export function ScheduleView({
   const groups = groupCollectionsByDate(future);
   const next = groups[0];
   const upcoming = groups.slice(1, 6);
+  const nextJsonUrl = new URL(`${canonicalPath}/next.json`, getSiteUrl()).toString();
 
   return (
     <main id="main-content" className="schedule-page">
@@ -132,6 +136,8 @@ export function ScheduleView({
             ))}
           </ol>
         </section>
+
+        <ReminderSetup prompt={createReminderPrompt(nextJsonUrl)} />
 
         <footer className="source-info">
           <div className="source-meta">
