@@ -13,3 +13,14 @@ Verwende \`asOf\` aus der Antwort als heutigen Kalendertag.
 
 Verwende bei jedem Lauf die frisch abgerufene Antwort und keine Daten aus früheren Antworten.`;
 }
+
+export function createReminderChatUrl(
+  provider: "chatgpt" | "claude",
+  prompt: string,
+): string {
+  const url = new URL(
+    provider === "chatgpt" ? "https://chatgpt.com/" : "https://claude.ai/new",
+  );
+  url.searchParams.set("q", prompt);
+  return url.toString();
+}

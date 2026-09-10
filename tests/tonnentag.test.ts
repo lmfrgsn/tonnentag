@@ -30,7 +30,10 @@ import {
   normalizeSourceSchedule,
 } from "../lib/normalize.ts";
 import { refreshSchedules } from "../lib/refresh.ts";
-import { createReminderPrompt } from "../lib/reminder.ts";
+import {
+  createReminderChatUrl,
+  createReminderPrompt,
+} from "../lib/reminder.ts";
 import { getNextCollectionType } from "../lib/next-collection.ts";
 import { getNextCollectionGroup } from "../lib/schedule.ts";
 import {
@@ -98,6 +101,19 @@ test("creates a portable reminder prompt for the location-specific next endpoint
   assert.match(prompt, /meta\.stale/);
   assert.match(prompt, /next\.collections\[\]\.label/);
   assert.match(prompt, /Für morgen rausstellen: \{Tonnen\}\./);
+});
+
+test("creates prefilled ChatGPT and Claude reminder links", () => {
+  const prompt = "Erinnere mich morgen an die Papiertonne.";
+  const chatGptUrl = new URL(createReminderChatUrl("chatgpt", prompt));
+  const claudeUrl = new URL(createReminderChatUrl("claude", prompt));
+
+  assert.equal(chatGptUrl.origin, "https://chatgpt.com");
+  assert.equal(chatGptUrl.pathname, "/");
+  assert.equal(chatGptUrl.searchParams.get("q"), prompt);
+  assert.equal(claudeUrl.origin, "https://claude.ai");
+  assert.equal(claudeUrl.pathname, "/new");
+  assert.equal(claudeUrl.searchParams.get("q"), prompt);
 });
 
 test("deduplicates identical entries, preserves two types on one day, and sorts", () => {

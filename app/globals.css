@@ -754,66 +754,11 @@ summary:focus-visible {
   text-wrap: pretty;
 }
 
-.reminder-setup__steps {
-  display: grid;
-  gap: 1.25rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reminder-setup__step {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
-  align-items: start;
-  gap: 0.625rem;
-}
-
-.reminder-setup__step-number {
-  display: grid;
-  width: 1.5rem;
-  height: 1.5rem;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-text);
-  color: var(--color-surface);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.reminder-setup__step-title {
-  margin: 0 0 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.5rem;
-}
-
-.reminder-setup__copy-button {
-  display: inline-flex;
-  width: 100%;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  border: 1px solid var(--color-action);
-  border-radius: 0.625rem;
-  background: var(--color-action);
-  color: var(--color-surface);
-  padding-inline: 1rem;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition-property: background-color, transform;
-  transition-duration: 140ms;
-  transition-timing-function: var(--ease-out);
-}
-
 .reminder-setup__providers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.625rem;
+  margin-block-start: 1.1rem;
 }
 
 .reminder-setup__providers a {
@@ -845,9 +790,24 @@ summary:focus-visible {
   stroke-width: 1.5;
 }
 
-.reminder-setup__providers a:active,
-.reminder-setup__copy-button:active {
+.reminder-setup__providers a:active {
   transform: scale(0.96);
+}
+
+.reminder-setup__copy-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.2em;
 }
 
 .source-info {
@@ -1062,7 +1022,7 @@ summary:focus-visible {
   }
 
   .reminder-setup__copy-button:hover {
-    background: var(--color-action-hover);
+    color: var(--color-text);
   }
 
   .postcode-form button:hover {
@@ -1137,8 +1097,7 @@ summary:focus-visible {
     transition: none;
   }
 
-  .reminder-setup__providers a,
-  .reminder-setup__copy-button {
+  .reminder-setup__providers a {
     transition: none;
   }
 
