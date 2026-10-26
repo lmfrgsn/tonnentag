@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { CyclingBins } from "./components/cycling-bins";
 import { JsonLd } from "./components/json-ld";
+import { PlaceDirectory } from "./components/place-directory";
 import { PostcodeForm } from "./components/postcode-form";
 import { POSTCODE_LOOKUP } from "@/lib/district.ts";
 import { createWebsiteJsonLd } from "@/lib/seo.ts";
 
 export const metadata: Metadata = {
-  title: "Wann kommt die nächste Müllabfuhr?",
+  title: {
+    absolute: "Müllabfuhr im Rhein-Lahn-Kreis: Abfuhrtermine per PLZ | Tonnentag",
+  },
   alternates: { canonical: "/" },
 };
 
@@ -31,6 +34,7 @@ export default async function Home({
           </section>
         </div>
       </main>
+      <PlaceDirectory />
       <footer className="site-footer">
         <span>Feedback &amp; Kontakt:</span>
         <a href="mailto:info@tonnentag.com">info@tonnentag.com</a>

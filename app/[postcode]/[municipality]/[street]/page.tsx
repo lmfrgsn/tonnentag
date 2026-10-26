@@ -19,7 +19,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Straße nicht verfügbar", robots: { index: false } };
   }
   const canonicalPath = getAreaPath(municipality, street);
+  const schedule = await getScheduleByPath(postcode, municipalitySlug, streetSlug);
+  if (!schedule) return { title: "Straße nicht verfügbar", robots: { index: false } };
   return createScheduleMetadata({
+    schedule,
     municipalityName: municipality.name,
     postalCode: municipality.postalCode,
     streetName: street.name,

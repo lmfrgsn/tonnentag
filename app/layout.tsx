@@ -13,7 +13,6 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  alternates: { canonical: "/" },
   openGraph: {
     title: "Tonnentag – Abfuhrtermine im Rhein-Lahn-Kreis",
     description: SITE_DESCRIPTION,

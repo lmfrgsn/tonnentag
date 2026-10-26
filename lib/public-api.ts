@@ -8,6 +8,8 @@ export const publicJsonHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   "Content-Type": "application/json; charset=utf-8",
+  // Machine-readable endpoints; the HTML page is the indexable version.
+  "X-Robots-Tag": "noindex",
 };
 
 export function unsupportedPostcodeResponse() {

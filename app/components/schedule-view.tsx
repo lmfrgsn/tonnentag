@@ -7,7 +7,13 @@ import {
   todayInTimeZone,
 } from "@/lib/date.ts";
 import { groupCollectionsByDate } from "@/lib/schedule.ts";
-import { createScheduleJsonLd } from "@/lib/seo.ts";
+import { createScheduleJsonLd, type Breadcrumb } from "@/lib/seo.ts";
+import {
+  getAreaPath,
+  getCanonicalPostcodePath,
+  getMunicipalitiesByPostcode,
+  getMunicipality,
+} from "@/lib/district.ts";
 import { createReminderPrompt } from "@/lib/reminder.ts";
 import { getSiteUrl } from "@/lib/site.ts";
 import { CollectionIcon, CollectionIconWithNeighbour } from "./icons";
@@ -23,6 +29,47 @@ function formatCheckedDate(value: string, timeZone: string) {
   }).format(new Date(value));
 }
 
+function getLocationNavigation(schedule: NormalizedSchedule) {
+  const { location } = schedule;
+  const municipality = location.slug
+    ? getMunicipality(location.postalCode, location.slug)
+    : undefined;
+  const hasPeers = getMunicipalitiesByPostcode(location.postalCode).length > 1;
+  const breadcrumbs: Breadcrumb[] = [{ name: "Tonnentag", path: "/" }];
+  if (hasPeers) {
+    breadcrumbs.push({
+      name: location.postalCode,
+      path: getCanonicalPostcodePath(location.postalCode),
+    });
+  }
+  if (municipality) {
+    breadcrumbs.push({ name: location.name, path: getAreaPath(municipality) });
+    if (location.street) {
+      breadcrumbs.push({
+        name: location.street.name,
+        path: getAreaPath(municipality, location.street),
+      });
+    }
+  }
+
+  // The closest parent page that lists this page's siblings.
+  const parent = location.street && municipality
+    ? { label: `Andere Straße in ${location.name}`, path: getAreaPath(municipality) }
+    : hasPeers
+      ? { label: `Andere Orte (${location.postalCode})`, path: `/${location.postalCode}` }
+      : undefined;
+  return { breadcrumbs, parent };
+}
+
+function groupByMonth(dates: readonly { date: string }[]) {
+  const months = new Map<string, string[]>();
+  for (const { date } of dates) {
+    const key = date.slice(0, 7);
+    months.set(key, [...(months.get(key) ?? []), date]);
+  }
+  return [...months.keys()];
+}
+
 export function ScheduleView({
   schedule,
   canonicalPath,
@@ -36,18 +83,31 @@ export function ScheduleView({
   const next = groups[0];
   const upcoming = groups.slice(1, 6);
   const nextJsonUrl = new URL(`${canonicalPath}/next.json`, getSiteUrl()).toString();
+  const { breadcrumbs, parent } = getLocationNavigation(schedule);
+  const placeName = schedule.location.street
+    ? `${schedule.location.street.name}, ${schedule.location.name}`
+    : schedule.location.name;
+  const remainingMonths = groupByMonth(groups);
+  const remainingYear = groups.at(-1)?.date.slice(0, 4) ?? today.slice(0, 4);
 
   return (
     <main id="main-content" className="schedule-page">
-      <JsonLd data={createScheduleJsonLd(schedule, canonicalPath)} />
+      <JsonLd data={createScheduleJsonLd(schedule, canonicalPath, breadcrumbs)} />
       <div className="site-shell schedule-shell">
         <section className="location-heading" aria-labelledby="location-title">
-          <h1 id="location-title">{schedule.location.name}</h1>
-          {schedule.location.street ? (
-            <p className="location-street">{schedule.location.street.name}</p>
-          ) : null}
+          <h1 id="location-title">
+            <span className="sr-only">Abfuhrtermine </span>
+            {schedule.location.name}
+            {schedule.location.street ? (
+              <>
+                <span className="sr-only">, </span>
+                <span className="location-street">{schedule.location.street.name}</span>
+              </>
+            ) : null}
+          </h1>
           <div className="location-meta">
             <p>{schedule.location.postalCode}</p>
+            {parent ? <Link href={parent.path}>{parent.label}</Link> : null}
             <Link href="/">Ort ändern</Link>
           </div>
         </section>
@@ -95,7 +155,7 @@ export function ScheduleView({
         ) : (
           <section className="empty-schedule">
             <h2>Keine weiteren Termine im aktuellen Kalender</h2>
-            <p>Der neue Jahreskalender wird bei der nächsten Aktualisierung übernommen.</p>
+            <p>Sobald ein neuer Jahreskalender verfügbar ist, wird er hier übernommen.</p>
           </section>
         )}
 
@@ -136,6 +196,30 @@ export function ScheduleView({
             ))}
           </ol>
         </section>
+
+        {groups.length > upcoming.length + 1 ? (
+          <details className="full-schedule">
+            <summary>Alle weiteren Termine {remainingYear} für {placeName}</summary>
+            {remainingMonths.map((month) => {
+              const monthGroups = groups.filter(({ date }) => date.startsWith(month));
+              return (
+                <section key={month} className="full-schedule__month">
+                  <h3>{formatGermanDate(`${month}-01`, { month: "long", year: "numeric" })}</h3>
+                  <ul>
+                    {monthGroups.map(({ date, collections }) => (
+                      <li key={date}>
+                        <time dateTime={date}>
+                          {formatGermanDate(date, { weekday: "short", day: "numeric", month: "short" })}
+                        </time>
+                        <span>{collections.map((collection) => collection.label).join(", ")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </details>
+        ) : null}
 
         <ReminderSetup prompt={createReminderPrompt(nextJsonUrl)} />
 

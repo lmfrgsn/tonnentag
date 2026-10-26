@@ -4,7 +4,7 @@ import { StreetSelector } from "../../components/area-selector";
 import { ScheduleView } from "../../components/schedule-view";
 import { getScheduleByPath } from "@/lib/data.ts";
 import { getAreaPath, getMunicipality } from "@/lib/district.ts";
-import { createPageMetadata, createScheduleMetadata } from "@/lib/seo.ts";
+import { createScheduleMetadata, createStreetChoiceMetadata } from "@/lib/seo.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +18,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!municipality) return { title: "Ort nicht verfügbar", robots: { index: false } };
   const canonicalPath = getAreaPath(municipality);
   if (municipality.streets.length > 0) {
-    return createPageMetadata({
-      title: `Abfuhrtermine ${municipality.name}: Straße auswählen`,
-      description: `Straße oder Ortsteil in ${municipality.name} (${postcode}) auswählen und die Abfuhrtermine sehen.`,
+    return createStreetChoiceMetadata({
+      municipalityName: municipality.name,
+      postalCode: municipality.postalCode,
+      streetCount: municipality.streets.length,
       canonicalPath,
     });
   }
+  const schedule = await getScheduleByPath(postcode, municipalitySlug);
+  if (!schedule) return { title: "Ort nicht verfügbar", robots: { index: false } };
   return createScheduleMetadata({
+    schedule,
     municipalityName: municipality.name,
     postalCode: municipality.postalCode,
     canonicalPath,

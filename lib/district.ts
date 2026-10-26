@@ -141,3 +141,64 @@ export function getAllAreaPaths(): string[] {
 export function getAllPostcodes(): string[] {
   return [...byPostcode.keys()].sort();
 }
+
+/**
+ * The single canonical URL for a postcode.
+ *
+ * When a postcode maps to exactly one municipality that needs a street choice
+ * (e.g. 56112 → Lahnstein), `/56112` and `/56112/lahnstein` render the same
+ * street selector. The municipality path is the one the app links to, so it
+ * is canonical and `/56112` points to it.
+ */
+export function getCanonicalPostcodePath(postalCode: string): string {
+  const municipalities = getMunicipalitiesByPostcode(postalCode);
+  if (municipalities.length === 1) return getMunicipalityPath(municipalities[0]);
+  return `/${postalCode}`;
+}
+
+/** Paths for the sitemap and directory: one canonical URL per page. */
+export function getAllIndexablePaths(): string[] {
+  const paths = new Set<string>();
+  for (const postalCode of getAllPostcodes()) {
+    paths.add(getCanonicalPostcodePath(postalCode));
+  }
+  for (const municipality of MUNICIPALITIES) {
+    paths.add(getMunicipalityPath(municipality));
+    for (const street of municipality.streets) {
+      paths.add(getAreaPath(municipality, street));
+    }
+  }
+  return [...paths];
+}
+
+export type PostcodeSummary = {
+  postalCode: string;
+  path: string;
+  municipalities: readonly DistrictMunicipality[];
+};
+
+export function getPostcodeSummaries(): PostcodeSummary[] {
+  return getAllPostcodes().map((postalCode) => ({
+    postalCode,
+    path: getCanonicalPostcodePath(postalCode),
+    municipalities: [...getMunicipalitiesByPostcode(postalCode)].sort((a, b) =>
+      a.name.localeCompare(b.name, "de"),
+    ),
+  }));
+}
+
+/** Streets grouped by initial letter (A, B, …) for crawlable street lists. */
+export function groupStreetsByInitial(
+  streets: readonly DistrictStreet[],
+): Array<{ initial: string; streets: DistrictStreet[] }> {
+  const groups = new Map<string, DistrictStreet[]>();
+  const sorted = [...streets].sort((a, b) => a.name.localeCompare(b.name, "de"));
+  for (const street of sorted) {
+    const first = street.name.trim().charAt(0).toLocaleUpperCase("de-DE");
+    const initial = /[A-ZÄÖÜ]/.test(first)
+      ? first.replace("Ä", "A").replace("Ö", "O").replace("Ü", "U")
+      : "#";
+    groups.set(initial, [...(groups.get(initial) ?? []), street]);
+  }
+  return [...groups].map(([initial, values]) => ({ initial, streets: values }));
+}

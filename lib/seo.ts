@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { NormalizedSchedule } from "./domain.ts";
 import { getSiteUrl } from "./site.ts";
+import { formatGermanDate, todayInTimeZone } from "./date.ts";
+import { getNextCollectionGroup } from "./schedule.ts";
 
 export const SITE_NAME = "Tonnentag";
 export const SITE_DESCRIPTION =
@@ -54,32 +56,133 @@ export function createPageMetadata({
   };
 }
 
+const COLLECTION_ORDER = ["residual", "organic", "paper", "yellow"];
+
+function joinGerman(values: readonly string[]): string {
+  if (values.length <= 1) return values.join("");
+  return `${values.slice(0, -1).join(", ")} und ${values[values.length - 1]}`;
+}
+
+/** Waste types that actually appear in this location's calendar. */
+export function describeCollectionTypes(schedule: NormalizedSchedule): string {
+  const labels = new Map<string, string>();
+  for (const collection of schedule.collections) {
+    if (collection.type === "unknown") continue;
+    labels.set(collection.type, collection.label);
+  }
+  const ordered = [...labels].sort(
+    ([a], [b]) => COLLECTION_ORDER.indexOf(a) - COLLECTION_ORDER.indexOf(b),
+  );
+  return joinGerman(ordered.map(([, label]) => label));
+}
+
+export function describeNextCollection(
+  schedule: NormalizedSchedule,
+  now: Date = new Date(),
+): string | undefined {
+  const today = todayInTimeZone(schedule.location.timezone, now);
+  const next = getNextCollectionGroup(schedule.collections, today);
+  if (!next) return undefined;
+  const date = formatGermanDate(next.date, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return `${joinGerman(next.collections.map((collection) => collection.label))} am ${date}`;
+}
+
+export function getPlaceName(municipalityName: string, streetName?: string) {
+  return streetName ? `${streetName}, ${municipalityName}` : municipalityName;
+}
+
 export function createScheduleMetadata({
+  schedule,
   municipalityName,
   postalCode,
   streetName,
   canonicalPath,
   manifestPath,
+  now = new Date(),
 }: {
+  now?: Date;
+  schedule: NormalizedSchedule;
   municipalityName: string;
   postalCode: string;
   streetName?: string;
   canonicalPath: string;
   manifestPath: string;
 }): Metadata {
-  const place = streetName
-    ? `${streetName} in ${municipalityName}`
-    : municipalityName;
+  const place = getPlaceName(municipalityName, streetName);
   const title = streetName
-    ? `Abfuhrtermine ${municipalityName}: ${streetName}`
+    ? `Abfuhrtermine ${streetName}, ${municipalityName}`
     : `Abfuhrtermine ${municipalityName} (${postalCode})`;
+  const next = describeNextCollection(schedule, now);
+  const types = describeCollectionTypes(schedule) || "alle Tonnen";
+  const year = schedule.collections[0]?.date.slice(0, 4);
+  // Only mention a date while one is still ahead. Once the calendar has run
+  // out (e.g. after 31 December without a new snapshot), say so plainly
+  // instead of advertising a past year's calendar.
+  const description = next
+    ? `Nächste Abfuhr ${streetName ? "für" : "in"} ${place}: ${next}. Inoffizieller Abfallkalender${year ? ` ${year}` : ""} für ${types} im Rhein-Lahn-Kreis.`
+    : `Inoffizieller Abfallkalender für ${place} (${postalCode}) im Rhein-Lahn-Kreis. Für diesen Ort liegen derzeit keine weiteren Abfuhrtermine vor.`;
   return createPageMetadata({
     title,
-    description: `Inoffizieller Abfuhrkalender für ${place} (${postalCode}) im Rhein-Lahn-Kreis: Termine für Restabfall, Bioabfall, Altpapier und Gelbe Tonne.`,
+    description,
     canonicalPath,
     manifestPath,
     jsonPath: `${canonicalPath}.json`,
   });
+}
+
+export function createStreetChoiceMetadata({
+  municipalityName,
+  postalCode,
+  streetCount,
+  canonicalPath,
+}: {
+  municipalityName: string;
+  postalCode: string;
+  streetCount: number;
+  canonicalPath: string;
+}): Metadata {
+  return createPageMetadata({
+    title: `Müllabfuhr & Abfallkalender ${municipalityName} (${postalCode})`,
+    description: `Die Abfuhrtermine in ${municipalityName} unterscheiden sich je nach Straße. Wähle eine von ${streetCount} Straßen und Ortsteilen und sieh die Termine für Restabfall, Bioabfall, Altpapier und Gelbe Tonne.`,
+    canonicalPath,
+  });
+}
+
+export function createMunicipalityChoiceMetadata({
+  postalCode,
+  municipalityNames,
+}: {
+  postalCode: string;
+  municipalityNames: readonly string[];
+}): Metadata {
+  const shown = municipalityNames.slice(0, 3);
+  const rest = municipalityNames.length - shown.length;
+  const names = rest > 0
+    ? `${shown.join(", ")} und ${rest} ${rest === 1 ? "weiterer Ort" : "weitere Orte"}`
+    : joinGerman(shown);
+  return createPageMetadata({
+    title: `Abfuhrtermine ${postalCode}: ${names}`,
+    description: `Die Postleitzahl ${postalCode} umfasst ${municipalityNames.length} Orte im Rhein-Lahn-Kreis: ${joinGerman(municipalityNames)}. Ort auswählen und die Abfuhrtermine sehen.`,
+    canonicalPath: `/${postalCode}`,
+  });
+}
+
+export type Breadcrumb = { name: string; path: string };
+
+export function createBreadcrumbJsonLd(items: readonly Breadcrumb[]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
 }
 
 export function createWebsiteJsonLd() {
@@ -122,6 +225,7 @@ export function createWebsiteJsonLd() {
 export function createScheduleJsonLd(
   schedule: NormalizedSchedule,
   canonicalPath: string,
+  breadcrumbs: readonly Breadcrumb[] = [],
 ) {
   const { location } = schedule;
   const pageUrl = absoluteUrl(canonicalPath);
@@ -147,6 +251,9 @@ export function createScheduleJsonLd(
         inLanguage: "de-DE",
         isPartOf: { "@id": `${absoluteUrl("/")}#website` },
         mainEntity: { "@id": datasetId },
+        ...(breadcrumbs.length > 1
+          ? { breadcrumb: createBreadcrumbJsonLd(breadcrumbs) }
+          : {}),
       },
       {
         "@type": "Dataset",
@@ -157,6 +264,7 @@ export function createScheduleJsonLd(
         url: pageUrl,
         inLanguage: "de-DE",
         ...(temporalCoverage ? { temporalCoverage } : {}),
+        dateModified: schedule.meta.fetchedAt,
         spatialCoverage: {
           "@type": "Place",
           name: place,

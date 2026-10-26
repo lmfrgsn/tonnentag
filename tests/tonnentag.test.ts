@@ -16,6 +16,8 @@ import type {
   WasteScheduleSource,
 } from "../lib/domain.ts";
 import {
+  getAllIndexablePaths,
+  getCanonicalPostcodePath,
   getAreaPath,
   getAllPostcodes,
   getMunicipalitiesByPostcode,
@@ -42,7 +44,7 @@ import {
 } from "../lib/snapshot-publication.ts";
 import { MemoryScheduleStore } from "../lib/storage.ts";
 import { createWebManifest } from "../lib/web-manifest.ts";
-import { createWebsiteJsonLd } from "../lib/seo.ts";
+import { createScheduleMetadata, createWebsiteJsonLd } from "../lib/seo.ts";
 
 const location = getLocationByPostalCode("65629")!;
 const fetchedAt = "2026-08-25T08:00:00.000Z";
@@ -349,4 +351,68 @@ test("chooses the next bin color for install metadata", () => {
     getNextCollectionType(normalized, new Date("2026-08-25T08:00:00.000Z")),
     "organic",
   );
+});
+
+test("lists exactly one canonical, resolvable URL per page for the sitemap", async () => {
+  const paths = getAllIndexablePaths();
+  assert.equal(new Set(paths).size, paths.length);
+  // /56112 and /56130 duplicate their municipality street selector.
+  assert.equal(getCanonicalPostcodePath("56112"), "/56112/lahnstein");
+  assert.equal(getCanonicalPostcodePath("56130"), "/56130/bad-ems");
+  assert.equal(getCanonicalPostcodePath("65629"), "/65629");
+  assert.equal(getCanonicalPostcodePath("56357"), "/56357");
+  assert.ok(!paths.includes("/56112"));
+  assert.ok(paths.includes("/56112/lahnstein"));
+  assert.ok(paths.includes("/56357"));
+  // Every postcode, municipality and street remains reachable.
+  assert.equal(
+    paths.length,
+    24 - 2 + MUNICIPALITIES.filter((m) => getAreaPath(m) !== `/${m.postalCode}`).length + 548,
+  );
+  for (const path of paths) {
+    const [postcode, municipality, street] = path.slice(1).split("/");
+    if (!municipality) {
+      assert.ok(getMunicipalitiesByPostcode(postcode).length > 0, path);
+      continue;
+    }
+    const area = getMunicipality(postcode, municipality);
+    assert.ok(area, path);
+    if (street || area.streets.length === 0) {
+      assert.ok(await getScheduleByPath(postcode, municipality, street), path);
+    }
+  }
+});
+
+test("describes the next collection and actual waste types in metadata", async () => {
+  const schedule = (await getScheduleByPostalCode("65629"))!;
+  const metadata = createScheduleMetadata({
+    schedule,
+    municipalityName: "Niederneisen",
+    postalCode: "65629",
+    canonicalPath: "/65629",
+    manifestPath: "/65629/manifest.webmanifest",
+  });
+  assert.equal(metadata.title, "Abfuhrtermine Niederneisen (65629)");
+  assert.match(String(metadata.description), /^(Nächste Abfuhr in Niederneisen: .+ am |Abfuhrtermine für)/);
+  assert.match(String(metadata.description), /Restabfall/);
+  assert.equal(metadata.alternates?.canonical, "/65629");
+});
+
+test("does not advertise past dates once the calendar has run out", async () => {
+  const schedule = (await getScheduleByPostalCode("65629"))!;
+  const lastDate = schedule.collections.at(-1)!.date;
+  const [y, m, d] = lastDate.split("-").map(Number);
+  const afterLast = new Date(Date.UTC(y, m - 1, d + 2, 12));
+  const metadata = createScheduleMetadata({
+    schedule,
+    municipalityName: "Niederneisen",
+    postalCode: "65629",
+    canonicalPath: "/65629",
+    manifestPath: "/65629/manifest.webmanifest",
+    now: afterLast,
+  });
+  const description = String(metadata.description);
+  assert.doesNotMatch(description, /Nächste Abfuhr/);
+  assert.doesNotMatch(description, /\b20\d\d\b/);
+  assert.match(description, /keine weiteren Abfuhrtermine/);
 });
