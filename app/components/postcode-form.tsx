@@ -144,8 +144,9 @@ export function PostcodeForm({
 
         {needsMunicipality ? (
           <div
-            className={`postcode-form__field lookup-disclosure${shouldAnimate ? " lookup-disclosure--animate" : ""}`}
+            className={`lookup-disclosure${shouldAnimate ? " lookup-disclosure--animate" : ""}`}
           >
+            <div className="lookup-disclosure__inner postcode-form__field">
             <label htmlFor={municipalityId}>Ort</label>
             <select
               ref={municipalityRef}
@@ -164,13 +165,15 @@ export function PostcodeForm({
                 </option>
               ))}
             </select>
+            </div>
           </div>
         ) : null}
 
         {needsStreet ? (
           <div
-            className={`postcode-form__field lookup-disclosure${shouldAnimate ? " lookup-disclosure--animate" : ""}`}
+            className={`lookup-disclosure${shouldAnimate ? " lookup-disclosure--animate" : ""}`}
           >
+            <div className="lookup-disclosure__inner postcode-form__field">
             <label htmlFor={streetId}>Straße oder Ortsteil</label>
             <select
               ref={streetRef}
@@ -186,6 +189,7 @@ export function PostcodeForm({
                 </option>
               ))}
             </select>
+            </div>
           </div>
         ) : null}
       </div>
