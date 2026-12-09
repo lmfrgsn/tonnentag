@@ -1,69 +1,80 @@
 # Tonnentag
 
-Tonnentag ist ein bewusst kleiner, inoffizieller Abfuhrkalender. Die Anwendung beantwortet zuerst die Frage „Welche Tonne kommt als Nächstes?“ und stellt dieselben Termine für Agents auch als JSON bereit.
+**Which bin goes out next?** Tonnentag is a small, unofficial bin collection calendar for the Rhein-Lahn-Kreis in Germany. Enter a postcode and it answers that one question first, then shows the upcoming collection dates. The same dates are available as clean JSON, so an AI assistant, a script or an e-ink display can use them too.
 
-Aktuell unterstützt Tonnentag den vollständigen **Rhein-Lahn-Kreis**:
+Live at **[tonnentag.com](https://www.tonnentag.com)**. The interface is in German, because the people using it live there.
 
-- 137 Gemeinden und Städte
-- 24 Postleitzahlen
-- 681 konkrete Abfuhrgebiete
-- Straßenwahl für Bad Ems, Diez und Lahnstein sowie Ortsteilwahl für Diethardt
-- normale Haushaltsbehälter bis 240 Liter
+## What it covers
 
-Eine deutschlandweite Abdeckung, Konten und eigene Benachrichtigungen gehören noch nicht zu diesem MVP. Stattdessen erzeugt jede Terminseite einen ortsspezifischen Prompt, mit dem sich eine tägliche Prüfung in ChatGPT oder Claude einrichten lässt.
+The whole Rhein-Lahn-Kreis:
 
-## Architektur
+- 137 towns and municipalities
+- 24 postcodes
+- 681 collection areas
+- street-level calendars for Bad Ems, Diez and Lahnstein, and the two districts of Diethardt
+- standard household bins up to 240 litres
 
-Die Anwendung verwendet Next.js 16 mit App Router, React Server Components und Tailwind CSS 4. Die Fachlogik ist vom Quellformat und von der Darstellung getrennt:
+Germany-wide coverage, accounts and Tonnentag's own notifications are deliberately out of scope. Instead, every calendar page generates a ready-made prompt that sets up a daily reminder in ChatGPT or Claude (see [AI reminders](#ai-reminders)).
 
-- `lib/domain.ts` – quellenunabhängige Datentypen
-- `data/rhein-lahn-locations.json` – offizielles Orts-, PLZ- und Straßenregister
-- `data/rhein-lahn-schedules.json` – deduplizierter Jahres-Snapshot aller Abfuhrgebiete
-- `lib/district.ts` – Auflösung von PLZ, Ort, Straße und kanonischer URL
-- `lib/adapters/rhein-lahn.ts` – Abruf und tolerantes Parsen der Rhein-Lahn-ICS-Datei
-- `lib/normalize.ts` – Alias-Mapping, IDs, Deduplizierung und Sortierung
-- `lib/validation.ts` – Plausibilitäts- und Sicherheitsprüfungen
-- `lib/schedule.ts` – Gruppierung und Auswahl der nächsten Leerung
-- `scripts/discover-rhein-lahn.ts` – liest die offiziellen Orts- und Straßenkennungen
-- `scripts/refresh-rhein-lahn-district.ts` – aktualisiert den vollständigen Snapshot
-- `.github/workflows/refresh-schedules.yml` – prüft den Snapshot wöchentlich und stößt bei Erfolg ein neues Deployment an
+## How it works
 
-Seitenzugriffe lesen nie live von der Behördenseite. Der eingecheckte Snapshot ist immer verfügbar. Die 681 Gebiete werden über gemeinsame Terminvorlagen gespeichert, damit identische Straßenkalender nicht hunderte Male eingecheckt werden. Ein erfolgreicher Refresh ersetzt den Snapshot atomar; bei einzelnen Quellenfehlern bleibt für das betroffene Gebiet der letzte gültige Stand erhalten. Größere oder unvollständige Fehlerläufe veröffentlichen keine Datei.
+Built with Next.js 16 (App Router, React Server Components) and Tailwind CSS 4.
 
-## Offizielle Quelle
+Page views never call the council's website. The app serves a snapshot checked into the repository, which a GitHub Actions workflow refreshes every week from the official source. That keeps the site fast and available even when the source isn't.
 
-Die sichtbare Rhein-Lahn-Seite verlinkt direkt auf folgenden strukturierten Kalender-Endpunkt:
+The domain logic is separate from both the source format and the interface:
+
+| File | Role |
+| --- | --- |
+| `lib/domain.ts` | Source-independent data types |
+| `data/rhein-lahn-locations.json` | Official register of places, postcodes and streets |
+| `data/rhein-lahn-schedules.json` | Deduplicated snapshot of the year's collections for every area |
+| `lib/district.ts` | Resolves a postcode, place and street to a canonical URL |
+| `lib/adapters/rhein-lahn.ts` | Fetches and leniently parses the Rhein-Lahn ICS calendar |
+| `lib/normalize.ts` | Maps bin names, builds IDs, deduplicates and sorts |
+| `lib/validation.ts` | Plausibility and safety checks on incoming data |
+| `lib/schedule.ts` | Groups collections and picks the next one |
+| `scripts/discover-rhein-lahn.ts` | Reads the official place and street IDs |
+| `scripts/refresh-rhein-lahn-district.ts` | Rebuilds the full snapshot |
+| `.github/workflows/refresh-schedules.yml` | Checks the snapshot weekly and triggers a new deploy when it changes |
+
+Many streets share an identical calendar, so the 681 areas are stored as references to shared schedule templates rather than 681 copies.
+
+### The official source
+
+The Rhein-Lahn waste authority's website links to a structured calendar export:
 
 ```text
 https://www.rhein-lahn-kreis-abfallwirtschaft.de/abfuhr_export.php?cs=6615&file=ics&gemeinde=129&strasse=&jahr=YYYY
 ```
 
-Jede Gemeinde besitzt eine offizielle `gemeinde`-Kennung. Bad Ems, Diez und Lahnstein benötigen zusätzlich eine `strasse`-Kennung; Diethardt unterscheidet zwei Ortsteile. Die Upstream-Datei enthält verwertbare `DTSTART`, `SUMMARY` und `LOCATION`-Felder, lässt aber unter anderem `PRODID`, `UID` und `DTSTAMP` aus. Tonnentag parst sie daher tolerant und überführt die Termine in das eigene normalisierte Datenmodell.
+Each municipality has an official `gemeinde` ID. Bad Ems, Diez and Lahnstein also need a `strasse` (street) ID, and Diethardt distinguishes two districts. The files have usable `DTSTART`, `SUMMARY` and `LOCATION` fields but leave out `PRODID`, `UID` and `DTSTAMP`, so Tonnentag parses them leniently and converts them into its own normalised model.
 
-## Routen
+## Routes
 
-| Route | Zweck |
+| Route | Purpose |
 | --- | --- |
-| `/` | PLZ-Suche |
-| `/{plz}` | Abfuhrübersicht oder Ortsauswahl |
-| `/{plz}/{ort}` | Abfuhrübersicht oder Straßenwahl |
-| `/{plz}/{ort}/{strasse}` | Straßenbezogene Abfuhrübersicht |
-| `/65629/next.json` | Nächste Leerung als kompaktes JSON |
-| `/65629.json` | Normalisierter Kalender als JSON |
-| `/rhein-lahn-kreis.json` | Verzeichnis aller Orte, Straßen und Daten-URLs |
-| `/llms.txt` | Kurzdokumentation für Agents |
-| `/robots.txt` | Crawler-Regeln |
-| `/sitemap.xml` | Öffentliche Seiten |
+| `/` | Postcode search |
+| `/{postcode}` | Calendar, or a choice of places when the postcode is shared |
+| `/{postcode}/{place}` | Calendar, or a choice of streets |
+| `/{postcode}/{place}/{street}` | Street-level calendar |
+| `/orte` | All supported places |
+| `/{postcode}/…/next.json` | The next collection, as compact JSON |
+| `/{postcode}/….json` | The full normalised calendar, as JSON |
+| `/{postcode}/trmnl.json` | A compact feed for [TRMNL](https://usetrmnl.com) e-ink displays |
+| `/rhein-lahn-kreis.json` | Directory of every place, street and data URL |
+| `/llms.txt` | Short documentation for AI agents |
+| `/robots.txt`, `/sitemap.xml` | Crawler rules and public pages |
 
-Nicht unterstützte Postleitzahlen erhalten einen hilfreichen 404-Zustand. Gemeinsam genutzte Postleitzahlen führen zuerst zu einer Ortsauswahl; in den vier straßenabhängigen Kommunen folgt eine Straßen- oder Ortsteilauswahl. Die vollständigen JSON-Dateiendungsrouten werden in `next.config.ts` intern auf dynamische Route Handler umgeschrieben; ihre öffentlichen URLs bleiben unverändert.
+Unsupported postcodes get a helpful 404. The `.json` URLs are rewritten to route handlers in `next.config.ts`, so the public URLs stay clean.
 
-### Nächste Leerung
+## JSON API
 
-`/65629/next.json` liefert den lokalen Stichtag in `asOf`, reduzierte Ortsdaten, die nächste Leerung und die Frischemetadaten. Wenn mehrere Tonnen am selben Tag geleert werden, stehen sie gemeinsam in `next.collections`. Gibt es keinen zukünftigen Termin, ist `next` gleich `null`.
+All JSON responses allow read-only CORS access.
 
-Die menschliche Terminseite verwendet genau diesen Endpunkt für einen kopierbaren Erinnerungs-Prompt. Er weist den gewählten KI-Assistenten an, die URL täglich neu abzurufen, `asOf` als lokalen Stichtag zu verwenden und nur dann an alle Tonnen zu erinnern, wenn `next.date` am folgenden Kalendertag liegt. Veraltete Daten aus `meta.stale` werden ausdrücklich als solche gemeldet.
+### Next collection
 
-Beispiel (gekürzt):
+`next.json` returns the local reference date in `asOf`, the place, the next collection day and freshness metadata. Bins collected on the same day are grouped in `next.collections`. When there's no future date, `next` is `null`.
 
 ```json
 {
@@ -76,12 +87,7 @@ Beispiel (gekürzt):
   },
   "next": {
     "date": "2026-08-31",
-    "collections": [
-      {
-        "type": "organic",
-        "label": "Bioabfall"
-      }
-    ]
+    "collections": [{ "type": "organic", "label": "Bioabfall" }]
   },
   "meta": {
     "fetchedAt": "2026-08-25T08:44:07.140Z",
@@ -90,17 +96,15 @@ Beispiel (gekürzt):
 }
 ```
 
-### JSON-Filter
+### Full calendar
 
-`/65629.json` akzeptiert optional:
+The full calendar accepts optional filters:
 
 - `from=YYYY-MM-DD`
 - `to=YYYY-MM-DD`
-- `type=residual|organic|paper|yellow`
+- `type=residual|organic|paper|yellow` (general waste, organic, paper, and the yellow packaging bin)
 
-Unbekannte oder ungültige Filter liefern eine JSON-Antwort mit Status `400`. Öffentliche JSON-Antworten erlauben lesenden CORS-Zugriff.
-
-Beispiel (gekürzt):
+Unknown or invalid filters return a JSON error with status `400`.
 
 ```json
 {
@@ -109,15 +113,8 @@ Beispiel (gekürzt):
     "id": "de-rp-rhein-lahn-niederneisen",
     "name": "Niederneisen",
     "postalCode": "65629",
-    "state": "Rheinland-Pfalz",
     "district": "Rhein-Lahn-Kreis",
-    "countryCode": "DE",
-    "timezone": "Europe/Berlin",
-    "source": {
-      "provider": "Rhein-Lahn-Kreis Abfallwirtschaft",
-      "locationId": "129",
-      "url": "https://www.rhein-lahn-kreis-abfallwirtschaft.de/..."
-    }
+    "timezone": "Europe/Berlin"
   },
   "collections": [
     {
@@ -130,24 +127,33 @@ Beispiel (gekürzt):
   ],
   "meta": {
     "fetchedAt": "2026-08-25T08:44:07.140Z",
-    "sourceUrl": "https://www.rhein-lahn-kreis-abfallwirtschaft.de/abfuhr_export.php?...",
     "stale": false
   }
 }
 ```
 
-Datumseinträge sind lokale Kalendertage und werden nicht über UTC verschoben. `meta.stale` wird beim Ausliefern berechnet und nach acht Tagen ohne erfolgreiche Aktualisierung auf `true` gesetzt.
+Dates are local calendar days and are never shifted through UTC. `meta.stale` is worked out when the response is served, and turns `true` after eight days without a successful refresh.
 
-## Lokale Entwicklung
+## AI reminders
 
-Voraussetzung ist Node.js 22 oder neuer (das Test- und Refresh-Skript nutzt das native TypeScript-Stripping von Node 22).
+Each calendar page offers a prompt you can copy, or open directly in ChatGPT or Claude. It asks the assistant to fetch that place's `next.json` every day, treat `asOf` as today, and remind you about every bin only when `next.date` is tomorrow. If the data is stale, the assistant is told to say so.
+
+This gives people reminders without Tonnentag having to run accounts, email or push notifications.
+
+## TRMNL display
+
+[tonnentag-trmnl](https://github.com/lmfrgsn/tonnentag-trmnl) is a companion TRMNL plugin that shows the next two collections on an e-ink display, using the same data.
+
+## Development
+
+Requires Node.js 22 or newer: the tests and refresh script use Node's built-in TypeScript type stripping.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Prüfungen:
+Checks:
 
 ```bash
 npm run lint
@@ -156,63 +162,57 @@ npm test
 npm run build
 ```
 
-Den lokalen Snapshot aus der offiziellen Quelle aktualisieren:
+Tests read a sanitised fixture in `tests/fixtures/` and need no network access.
+
+To refresh the local snapshot from the official source:
 
 ```bash
 npm run refresh
 ```
 
-Normale Tests lesen die sanitizierte Fixture unter `tests/fixtures/` und benötigen keinen Netzwerkzugriff.
+### Environment variables
 
-## Umgebungsvariablen
-
-| Variable | Erforderlich | Zweck |
+| Variable | Required | Purpose |
 | --- | --- | --- |
-| `SITE_URL` | Produktion | Basis-URL für Canonicals, Sitemap und `llms.txt` |
-| `NEXT_PUBLIC_SITE_URL` | Alternative | Öffentliche Basis-URL, falls `SITE_URL` nicht gesetzt ist |
+| `SITE_URL` | Production | Base URL for canonical links, the sitemap and `llms.txt` |
+| `NEXT_PUBLIC_SITE_URL` | Alternative | Public base URL if `SITE_URL` isn't set |
 
-Ohne Site-URL wird lokal `http://localhost:3000` und in Produktion `https://www.tonnentag.com` verwendet.
+Without either, the app uses `http://localhost:3000` locally and `https://www.tonnentag.com` in production.
 
-## Analytics
+### Analytics
 
-Tonnentag verwendet Vercel Web Analytics für private, aggregierte Seitenstatistiken. Es sind keine Analytics-Umgebungsvariablen nötig. Nach dem Deployment muss Web Analytics einmalig im Vercel-Projekt unter **Analytics** aktiviert werden. Es werden nur die automatischen Seitenaufrufe erfasst; eigene Events oder eine öffentliche Statistikseite sind nicht eingerichtet.
+Vercel Web Analytics provides private, aggregated page views. No environment variables are needed; enable Web Analytics once in the Vercel project. Only automatic page views are recorded.
 
-## Automatische Aktualisierung
+## Automatic refresh
 
-Der GitHub-Workflow `.github/workflows/refresh-schedules.yml` läuft montags um:
+`.github/workflows/refresh-schedules.yml` runs every Monday at 03:17 UTC (`17 3 * * 1`), and can be started manually from **Actions → Refresh schedules → Run workflow**. It needs no secrets; its `contents: write` permission is only used to commit the updated snapshot.
 
-```text
-17 3 * * 1
-```
+A refresh:
 
-GitHub verwendet UTC. Der Workflow lässt sich zusätzlich manuell über **Actions → Refresh schedules → Run workflow** starten. Er benötigt keine eigenen Secrets; die explizite `contents: write`-Berechtigung gilt nur für den aktualisierten Snapshot.
+1. downloads all 681 calendars for the current year, with a 12-second timeout each
+2. rejects HTML error pages and incomplete ICS responses
+3. checks that each response is for the place it asked for
+4. normalises, deduplicates and sorts every collection
+5. compares each calendar with its last valid version
+6. keeps the previous version for an area if only a few requests fail
+7. publishes only a complete snapshot, written atomically
+8. runs the TypeScript, test and build checks, and commits the file only if they pass
 
-Ein Refresh:
+With Vercel's Git integration, that commit triggers a new deploy.
 
-1. lädt alle 681 Kalender des aktuellen Jahres mit 12-Sekunden-Timeout,
-2. lehnt HTML-Fehlerseiten und unvollständige ICS-Antworten ab,
-3. prüft den zurückgegebenen Ort,
-4. normalisiert, dedupliziert und sortiert alle Termine,
-5. vergleicht jeden Kalender mit seinem letzten gültigen Stand,
-6. behält bei wenigen Einzelstörungen den vorherigen Stand des betroffenen Gebiets,
-7. veröffentlicht nur einen vollständigen, atomar geschriebenen Snapshot,
-8. führt TypeScript-, Test- und Build-Prüfungen aus und committet die Datei nur bei Erfolg.
+## Updating the Rhein-Lahn register
 
-Bei aktivierter Vercel-Git-Integration erzeugt der Workflow-Commit automatisch ein neues Deployment. Der Workflow wird erst aktiv, nachdem das Repository zu GitHub gepusht wurde; die lokale Datei allein plant noch keinen Lauf.
+1. Fetch the official place and street IDs with `scripts/discover-rhein-lahn.ts`.
+2. Put the official municipality directory, as text, in `tmp/pdfs/`.
+3. Build the place and postcode register with `scripts/build-rhein-lahn-registry.ts`.
+4. Refresh the snapshot with `npm run refresh`.
+5. Run the register, parser and normalisation tests.
 
-## Rhein-Lahn-Register aktualisieren
+The register models postcodes shared by several municipalities, and municipalities with several street calendars. The interface only asks for a place or street when the postcode alone isn't enough.
 
-1. Mit `scripts/discover-rhein-lahn.ts` die offiziellen Orts- und Straßenkennungen abrufen.
-2. Das amtliche Gemeindeverzeichnis als Text unter `tmp/pdfs/` bereitstellen.
-3. Mit `scripts/build-rhein-lahn-registry.ts` das Orts- und PLZ-Register erzeugen.
-4. Mit `npm run refresh` den deduplizierten Jahres-Snapshot aktualisieren.
-5. Registry-, Parser- und Normalisierungstests ausführen.
+## Adding another authority
 
-Das Register bildet mehrere Gemeinden pro Postleitzahl sowie mehrere Straßenkalender pro Gemeinde ausdrücklich ab. Die Oberfläche fragt nur dann nach Ort oder Straße, wenn die Postleitzahl allein nicht eindeutig ist.
-
-## Neue Behörde anbinden
-
-Eine Quellenklasse implementiert:
+A source implements:
 
 ```ts
 interface WasteScheduleSource {
@@ -221,11 +221,15 @@ interface WasteScheduleSource {
 }
 ```
 
-Quellspezifisches HTTP- und Parsing-Verhalten bleibt im Adapter. Der Rest der App verarbeitet ausschließlich `NormalizedSchedule`. Neue Upstream-Bezeichnungen müssen explizit auf `residual`, `organic`, `paper`, `yellow` oder `unknown` abgebildet werden. Unbekannte Einträge bleiben mit ihrem `sourceLabel` erhalten.
+HTTP and parsing details stay inside the adapter; the rest of the app only handles `NormalizedSchedule`. New source labels must be mapped explicitly to `residual`, `organic`, `paper`, `yellow` or `unknown`. Unknown entries keep their `sourceLabel` instead of being dropped.
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- Der Rhein-Lahn-Adapter lädt den Kalender des aktuellen Jahres. Ein neuer Jahresplan erscheint nach dem ersten erfolgreichen Refresh im neuen Jahr.
-- Die offizielle Datei enthält auch einzelne weitere Sammlungen wie Problemabfall. Sie werden regelkonform als `unknown` erhalten, nicht still verworfen.
-- Der Upstream bietet keine verlässliche Änderungszeit; `fetchedAt` bezeichnet die letzte erfolgreiche Prüfung.
-- Termine für 1.100-Liter-Restabfallbehälter sind im verwendeten Kalender nicht enthalten.
+- The adapter loads the current year's calendar. A new year's schedule appears after the first successful refresh in January.
+- The official file also includes occasional other collections, such as hazardous waste. These are kept as `unknown`, not silently dropped.
+- The source has no reliable last-modified time, so `fetchedAt` means the last successful check.
+- Collections for 1,100-litre general waste containers aren't included in the calendar Tonnentag uses.
+
+---
+
+Tonnentag is an independent project and is not affiliated with the Rhein-Lahn-Kreis or its waste authority.
