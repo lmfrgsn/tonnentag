@@ -61,6 +61,13 @@ function getLocationNavigation(schedule: NormalizedSchedule) {
   return { breadcrumbs, parent };
 }
 
+/** "2026", or "2026/27" when a list runs into the next year (the source carries both). */
+function yearSpan(dates: readonly { date: string }[], fallback: string) {
+  const first = dates[0]?.date.slice(0, 4) ?? fallback;
+  const last = dates.at(-1)?.date.slice(0, 4) ?? first;
+  return first === last ? first : `${first}/${last.slice(2)}`;
+}
+
 function groupByMonth(dates: readonly { date: string }[]) {
   const months = new Map<string, string[]>();
   for (const { date } of dates) {
@@ -88,7 +95,8 @@ export function ScheduleView({
     ? `${schedule.location.street.name}, ${schedule.location.name}`
     : schedule.location.name;
   const remainingMonths = groupByMonth(groups);
-  const remainingYear = groups.at(-1)?.date.slice(0, 4) ?? today.slice(0, 4);
+  const remainingYear = yearSpan(groups, today.slice(0, 4));
+  const upcomingYear = yearSpan(upcoming, today.slice(0, 4));
 
   return (
     <main id="main-content" className="schedule-page">
@@ -162,7 +170,7 @@ export function ScheduleView({
         <section className="upcoming" aria-labelledby="upcoming-heading">
           <div className="section-heading">
             <h2 id="upcoming-heading">Danach</h2>
-            <span className="year-label">{today.slice(0, 4)}</span>
+            <span className="year-label">{upcomingYear}</span>
           </div>
           <ol className="upcoming-list">
             {upcoming.map(({ date, collections }) => (

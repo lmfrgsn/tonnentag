@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { RheinLahnSource } from "../lib/adapters/rhein-lahn.ts";
+import { RLK_PAGE_URL, RlkAbfallSource } from "../lib/adapters/rlk-abfall.ts";
 import type { Collection, Location, NormalizedSchedule } from "../lib/domain.ts";
 import { yearInTimeZone } from "../lib/date.ts";
 import { deterministicCollectionId } from "../lib/normalize.ts";
@@ -9,7 +9,7 @@ import {
   canPublishSnapshot,
   maximumRetainedAreas,
 } from "../lib/snapshot-publication.ts";
-import { validateSchedule, validateSourceLocation } from "../lib/validation.ts";
+import { validateSchedule } from "../lib/validation.ts";
 
 type Street = { id: string; name: string; slug: string };
 type Municipality = {
@@ -37,15 +37,14 @@ const temporaryOutputPath = resolve("data", "rhein-lahn-schedules.next.json");
 const registry = JSON.parse(await readFile(registryPath, "utf8")) as Registry;
 const now = new Date();
 const year = yearInTimeZone("Europe/Berlin", now);
-const source = new RheinLahnSource();
+// One fetch of rlk-abfall.de serves every area (the adapter caches the district data).
+const source = new RlkAbfallSource();
 
 function areaKey(municipality: Municipality, street?: Street): string {
   return street ? `${municipality.id}:${street.id}` : municipality.id;
 }
 
 function locationFor(municipality: Municipality, street?: Street): Location {
-  const query = new URLSearchParams({ gemeinde: municipality.id });
-  if (street) query.set("strasse", street.id);
   return {
     id: `de-rp-rhein-lahn-${municipality.slug}${street ? `-${street.slug}` : ""}`,
     name: municipality.name,
@@ -60,7 +59,7 @@ function locationFor(municipality: Municipality, street?: Street): Location {
       provider: "Rhein-Lahn-Kreis Abfallwirtschaft",
       locationId: municipality.id,
       streetId: street?.id,
-      url: `https://www.rhein-lahn-kreis-abfallwirtschaft.de/html/Privathaushalte/Abfuhrtermine/index/cs_6615.html?${query}`,
+      url: RLK_PAGE_URL,
     },
   };
 }
@@ -78,7 +77,9 @@ let previousSnapshot: DistrictSnapshot | undefined;
 
 try {
   const previous = JSON.parse(await readFile(outputPath, "utf8")) as DistrictSnapshot;
-  if (previous.year === year) previousSnapshot = previous;
+  // The source carries this year and next, so last year's snapshot is still a usable fallback
+  // and baseline in January.
+  if (previous.year >= year - 1) previousSnapshot = previous;
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 }
@@ -140,9 +141,11 @@ async function fetchArea(municipality: Municipality, street?: Street) {
   const location = locationFor(municipality, street);
   try {
     const upstream = await source.fetch(location, now);
-    validateSourceLocation(upstream, location);
     const schedule = source.normalize(upstream, location);
-    validateSchedule(schedule, previousScheduleFor(location, key), now);
+    // Diez "ohne festen Wohnsitz" has no regular collections by design; everything else must validate.
+    if (!RlkAbfallSource.hasNoCollections(location)) {
+      validateSchedule(schedule, previousScheduleFor(location, key), now);
+    }
     const template = schedule.collections.map(
       ({ date, type, label, sourceLabel }) => ({ date, type, label, sourceLabel }),
     );

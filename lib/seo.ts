@@ -118,7 +118,11 @@ export function createScheduleMetadata({
     : `Abfuhrtermine ${municipalityName} (${postalCode})`;
   const next = describeNextCollection(schedule, now);
   const types = describeCollectionTypes(schedule) || "alle Tonnen";
-  const year = schedule.collections[0]?.date.slice(0, 4);
+  // The calendar can span two years; name the one the next collection is in.
+  const year = getNextCollectionGroup(
+    schedule.collections,
+    todayInTimeZone(schedule.location.timezone, now),
+  )?.date.slice(0, 4);
   // Only mention a date while one is still ahead. Once the calendar has run
   // out (e.g. after 31 December without a new snapshot), say so plainly
   // instead of advertising a past year's calendar.

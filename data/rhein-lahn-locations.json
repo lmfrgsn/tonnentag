@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "district": "Rhein-Lahn-Kreis",
-  "sourcePage": "https://www.rhein-lahn-kreis-abfallwirtschaft.de/html/Privathaushalte/Abfuhrtermine/index/cs_6615.html",
+  "sourcePage": "https://rlk-abfall.de/abfuhrtermine/",
   "municipalities": [
     {
       "id": "107",

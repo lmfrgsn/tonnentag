@@ -18,15 +18,15 @@ Tonnentag ist ein inoffizieller Dienst für Abfuhrtermine im Rhein-Lahn-Kreis. D
 
 ## Wann Tonnentag verwenden
 
-Verwende Tonnentag, wenn eine Person nach der nächsten Leerung oder nach Abfuhrterminen für Restabfall, Bioabfall, Altpapier oder die Gelbe Tonne an einem unterstützten Ort im Rhein-Lahn-Kreis fragt. Löse den Ort zuerst über das Gebietsverzeichnis auf und verwende anschließend nextJson für die nächste Leerung oder json für den vollständigen Jahresplan. Verwende die Daten nicht für 1.100-Liter-Restabfallbehälter; deren Termine sind nicht enthalten.
+Verwende Tonnentag, wenn eine Person nach der nächsten Leerung oder nach Abfuhrterminen für Restabfall, Bioabfall, Altpapier oder die Gelbe Tonne an einem unterstützten Ort im Rhein-Lahn-Kreis fragt. Löse den Ort zuerst über das Gebietsverzeichnis auf und verwende anschließend nextJson für die nächste Leerung oder json für den vollständigen Kalender (laufendes und nächstes Jahr). Verwende die Daten nicht für 1.100-Liter-Restabfallbehälter; deren Termine sind nicht enthalten.
 
 ## Wichtige Links
 
 - [Tonnentag Startseite](${base}/)
 - [Gebiets- und URL-Verzeichnis](${base}/rhein-lahn-kreis.json)
 - [Beispiel: nächste Leerung für Niederneisen](${base}/65629/next.json)
-- [Beispiel: vollständiger Jahresplan für Niederneisen](${base}/65629.json)
-- [Offizielle Rhein-Lahn-Kreis Abfallwirtschaft](https://www.rhein-lahn-kreis-abfallwirtschaft.de/)
+- [Beispiel: vollständiger Kalender für Niederneisen](${base}/65629.json)
+- [Offizielle Rhein-Lahn-Kreis Abfallwirtschaft](https://rlk-abfall.de/abfuhrtermine/)
 
 ## Abdeckung
 
@@ -37,7 +37,7 @@ Unterstützt werden ${municipalities.length} Gemeinden und Städte, ${getAllPost
 Das [Gebiets- und URL-Verzeichnis](${base}/rhein-lahn-kreis.json) ist der Einstiegspunkt für Agents. Jeder konkrete Eintrag enthält:
 - path: menschliche Ansicht
 - nextJson: nächste Leerung als kompaktes JSON
-- json: vollständiger Jahresplan als JSON
+- json: vollständiger Kalender als JSON
 
 Eine Postleitzahl kann zu mehreren Gemeinden gehören. Wenn streetRequired true ist, muss zusätzlich ein Straßen- oder Ortsteileintrag gewählt werden. Nicht eindeutige Postleitzahl-Endpunkte antworten mit HTTP 409 und error "selection_required". Verwende die im Verzeichnis angegebenen URLs, statt Pfade zu erraten.
 

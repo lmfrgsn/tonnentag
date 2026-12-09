@@ -109,8 +109,6 @@ export function createDistrictLocation(
   municipality: DistrictMunicipality,
   street?: DistrictStreet,
 ): Location {
-  const query = new URLSearchParams({ gemeinde: municipality.id });
-  if (street) query.set("strasse", street.id);
   return {
     id: `de-rp-rhein-lahn-${municipality.slug}${street ? `-${street.slug}` : ""}`,
     name: municipality.name,
@@ -125,7 +123,7 @@ export function createDistrictLocation(
       provider: "Rhein-Lahn-Kreis Abfallwirtschaft",
       locationId: municipality.id,
       streetId: street?.id,
-      url: `${DISTRICT_REGISTRY.sourcePage}?${query}`,
+      url: DISTRICT_REGISTRY.sourcePage,
     },
   };
 }

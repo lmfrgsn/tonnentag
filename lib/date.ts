@@ -16,13 +16,6 @@ export function isDateOnly(value: string): boolean {
   );
 }
 
-export function compactDateToDateOnly(value: string): string | undefined {
-  const match = /^(\d{4})(\d{2})(\d{2})$/.exec(value.trim());
-  if (!match) return undefined;
-  const date = `${match[1]}-${match[2]}-${match[3]}`;
-  return isDateOnly(date) ? date : undefined;
-}
-
 export function todayInTimeZone(
   timeZone: string,
   now: Date = new Date(),
